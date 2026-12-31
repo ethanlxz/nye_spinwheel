@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b24">
+  <title>Midnight Spin | New Year’s Question Wheel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+  <style> /* Tailwind CSS v3.4.17 utilities | MIT License */
+    .relative {
+      position: relative
+    }
+
+    .isolate {
+      isolation: isolate
+    }
+
+    .block {
+      display: block
+    }
+
+    .flex {
+      display: flex
+    }
+
+    .grid {
+      display: grid
+    }
+
+    .h-full {
+      height: 100%
+    }
+
+    .w-full {
+      width: 100%
+    }
+
+    .flex-1 {
+      flex: 1 1 0%
+    }
+
+    .select-none {
+      -webkit-user-select: none;
+         -moz-user-select: none;
+              user-select: none
+    }
+
+    .flex-col {
+      flex-direction: column
+    }
+
+    .place-items-center {
+      place-items: center
+    }
+
+    .items-center {
+      align-items: center
+    }
+
+    .justify-center {
+      justify-content: center
+    }
+
+    .justify-between {
+      justify-content: space-between
+    }
+
+    .rounded-full {
+      border-radius: 9999px
+    }
+
+    .text-center {
+      text-align: center
+    }
+  </style>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #100b24;
+      --cream: #fff3dc;
+      --gold: #ffdb9c;
+      --muted: #bdb0d0;
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "DM Sans", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      color: var(--cream);
+      font-family: var(--sans);
+      background: radial-gradient(ellipse at 50% 49%, #332056 0%, #1e1337 43%, var(--night) 79%);
+    }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid white; outline-offset: 5px; }
+    [hidden] { display: none !important; }
+    .sky, .fireworks { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .sky { z-index: -1; }
+    .fireworks { z-index: 2; }
+    .site { min-height: 100svh; }
+    .topbar {
+      width: 100%; min-height: 74px; padding: 0 clamp(19px, 4.4vw, 72px);
+      border-bottom: 1px solid #e3c8ff16;
+      background: #100b245c;
+    }
+    .brand { gap: 11px; font-size: 15px; font-weight: 800; letter-spacing: -.015em; }
+    .brand-icon {
+      width: 34px; height: 34px;
+      border: 1px solid #fbd6a54f; border-radius: 10px;
+      color: var(--gold); background: #fbd6a510; font-size: 21px;
+    }
+    .bank-button, .quiet-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 14px; border: 1px solid #e6d0ff38; border-radius: 9px;
+      background: #f5e8ff0a; color: #eee2ff; font-size: 13px; font-weight: 700;
+    }
+    .bank-button:hover, .quiet-button:hover { background: #f5e8ff20; }
+    .bank-button svg { width: 16px; height: 16px; }
+    .game { padding: clamp(26px, 4vh, 54px) 16px 19px; }
+    .eyebrow { margin: 0; color: var(--gold); font-size: 10px; font-weight: 800; letter-spacing: .29em; text-transform: uppercase; }
+    .game h1 {
+      margin: 8px 0 7px; color: var(--cream);
+      font: 700 clamp(43px, 7.7vw, 84px)/1.08 var(--serif); letter-spacing: -.06em;
+    }
+    .game h1 em { color: var(--gold); }
+    .intro { margin: 13px 0 0; color: var(--muted); font-size: clamp(13px, 2.2vw, 16px); }
+    .wheel-case {
+      width: min(82vw, 53vh, 490px); aspect-ratio: 1; margin: 34px auto 0;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px #ffdea14a, 0 0 53px 9px #ad76fc3d, 0 17px 45px #0804119c;
+    }
+    .pointer {
+      position: absolute; z-index: 1; top: -14px; left: 50%;
+      width: 30px; height: 38px; transform: translateX(-50%);
+      color: var(--gold); filter: drop-shadow(0 3px 3px #230e25b8);
+    }
+    .spin {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      display: grid; place-content: center; gap: 1px;
+      width: 25.5%; aspect-ratio: 1; border-radius: 50%;
+      border: 2px solid #ffe0a4; background: radial-gradient(circle at 42% 25%, #ffe6b8, #f4bb72);
+      color: #21142b; box-shadow: 0 0 0 5px #241536, 0 7px 20px #140b27ba, inset 0 0 0 3px #a86d3d46;
+      font-size: clamp(10px, 2.75vmin, 17px); font-weight: 800; letter-spacing: .13em;
+      transition: filter .18s ease;
+    }
+    .spin:hover { filter: brightness(1.12); }
+    .spin:active { filter: brightness(.95); }
+    .spin-symbol { font-size: 1.45em; line-height: 1; }
+    .spin[aria-disabled="true"] { cursor: wait; }
+    .game-status { margin: 23px 0 0; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .game-status strong { color: var(--cream); }
+    .footer {
+      gap: 9px;
+      padding: 10px 16px 17px; color: #a99abb; font-size: 12px;
+    }
+    kbd { padding: 2px 7px; border: 1px solid #e6d0ff38; border-radius: 5px; color: #e0d1ed; font: 700 10px var(--sans); }
+    dialog {
+      position: fixed; inset: 0; margin: auto; width: min(calc(100% - 32px), 515px);
+      max-height: min(82svh, 740px); padding: 0; overflow: auto; color: var(--cream);
+      border: 1px solid #b991e57a; border-radius: 21px;
+      background: #241738; box-shadow: 0 20px 100px #08030bd9;
+    }
+    dialog::backdrop { background: #0c061ab8; backdrop-filter: blur(3px); }
+    .close {
+      position: absolute; top: 12px; right: 12px; width: 38px; height: 38px;
+      display: grid; place-items: center; border: 1px solid #ead1ff32;
+      border-radius: 50%; background: transparent; color: var(--cream); font-size: 23px; line-height: 1;
+    }
+    .close:hover { background: #ead1ff20; }
+    .result-content { padding: 44px clamp(22px, 6vw, 42px) 32px; text-align: center; }
+    .result-content h2 { margin: 15px 0 24px; font: 700 clamp(26px, 5vw, 38px)/1.22 var(--serif); }
+    .next-button {
+      padding: 11px 19px; border: 0; border-radius: 8px; background: var(--gold); color: #21142b;
+      font-size: 14px; font-weight: 800;
+    }
+    .next-button:hover { background: #ffebc3; }
+    .bank-content { padding: 28px clamp(16px, 4vw, 28px); }
+    .bank-content h2 { margin: 5px 44px 6px 0; font: 700 32px/1.2 var(--serif); }
+    .bank-content p { margin: 0 0 21px; color: var(--muted); font-size: 14px; }
+    .bank-list { list-style: none; padding: 0; margin: 0 0 18px; }
+    .bank-list li {
+      display: grid; grid-template-columns: 29px 1fr; gap: 11px; align-items: start;
+      padding: 11px 0; border-top: 1px solid #e5ccff25; font-size: 14px; line-height: 1.5;
+    }
+    .bank-number {
+      display: grid; place-items: center; border-radius: 5px; height: 23px;
+      color: #24152e; font-weight: 800; font-size: 11px; font-variant-numeric: tabular-nums;
+    }
+    .bank-list [data-played] { color: #d2bfdc; }
+    .played-label { display: block; color: #eac390; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+    @media (max-width: 520px) {
+      .topbar { min-height: 63px; }
+      .game { padding-top: clamp(34px, 7vh, 68px); }
+      .wheel-case { width: min(86vw, 52vh, 490px); margin-top: 37px; }
+      .footer { padding-bottom: 22px; }
+    }
+    @media (hover: none) and (pointer: coarse) { .footer { display: none; } }
+    @media (max-height: 480px) and (orientation: landscape) { .wheel-case { width: min(50vw, 285px); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="site relative isolate flex flex-col">
+    <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+    <header class="topbar flex items-center justify-between">
+      <div class="brand flex items-center"><span class="brand-icon grid place-items-center" aria-hidden="true">✦</span> Midnight Spin</div>
+      <button id="bank-button" class="bank-button select-none" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>
+        </svg>
+        Question bank
+      </button>
+    </header>
+
+    <main class="game w-full flex-1 text-center">
+      <p class="eyebrow">✦ &nbsp; New Year’s Eve &nbsp; ✦</p>
+      <h1>Midnight <em>Spin</em></h1>
+      <p class="intro">Spin the wheel, read your question aloud, and pass it on.</p>
+
+      <div class="wheel-case relative isolate">
+        <canvas class="block h-full w-full rounded-full" id="wheel" width="1000" height="1000" aria-hidden="true"></canvas>
+        <svg class="pointer" viewBox="0 0 30 38" aria-hidden="true">
+          <path d="M5 2h20a4 4 0 0 1 3.6 5.7L16.8 34a2 2 0 0 1-3.6 0L1.4 7.7A4 4 0 0 1 5 2Z" fill="currentColor" stroke="#fff1cf" stroke-width="1.4"/>
+          <circle cx="15" cy="10" r="2.6" fill="#a96c51"/>
+        </svg>
+        <button id="spin" class="spin select-none" type="button" aria-label="Spin for a New Year’s question">
+          <span class="spin-symbol" aria-hidden="true">✦</span><span>SPIN</span>
+        </button>
+      </div>
+
+      <p class="game-status" id="game-status" role="status"></p>
+    </main>
+
+    <footer class="footer flex items-center justify-center"><kbd>Space</kbd><span>to spin</span></footer>
+  </div>
+  <canvas class="fireworks" id="fireworks" aria-hidden="true"></canvas>
+
+  <dialog id="result" aria-labelledby="question">
+    <div class="result-content">
+      <form method="dialog"><button class="close" aria-label="Close question">×</button></form>
+      <p id="question-label" class="eyebrow"></p>
+      <h2 id="question"></h2>
+      <button id="spin-again" class="next-button" type="button">Spin again <span aria-hidden="true">↻</span></button>
+    </div>
+  </dialog>
+
+  <dialog id="bank" aria-labelledby="bank-title">
+    <div class="bank-content">
+      <form method="dialog"><button class="close" aria-label="Close question bank">×</button></form>
+      <h2 id="bank-title">Question bank</h2>
+      <p>Each number on the wheel matches a question below.</p>
+      <ol id="bank-list" class="bank-list"></ol>
+      <form method="dialog"><button id="reset" class="quiet-button" type="button">Reset played questions</button></form>
+    </div>
+  </dialog>
+
+  <script>
+    const questions = [
+      ["In the group chat", "What moment from this year still makes you laugh without any context?"],
+      ["Small wins", "What tiny win deserves a much bigger celebration?"],
+      ["Next year", "What would you try next year if you were allowed to be terrible at it?"],
+      ["Plot twists", "What changed this year that January-you never would have predicted?"],
+      ["The good stuff", "Which ordinary day from this year would you gladly live again?"],
+      ["In the group chat", "What photo on your phone tells the funniest story from this year?"],
+      ["People", "Who made your year better in a way they might not realize?"],
+      ["Small wins", "What did you finally stop putting off this year?"],
+      ["Next year", "What slightly ridiculous tradition should we start tonight?"],
+      ["Plot twists", "What did you have a strong opinion about in January that you’ve completely walked back?"],
+      ["The good stuff", "Which meal this year deserves its own award, and what would the award be called?"],
+      ["Next year", "What would your ideal completely unproductive Saturday look like?"],
+      ["In the group chat", "What phrase did you say so often this year that your friends could do an impression of you?"],
+      ["People", "What compliment or kind thing someone said to you stuck with you this year?"],
+      ["Small wins", "What did you get better at without really noticing?"],
+      ["Next year", "What’s one plan you’d love to turn from ‘we should’ into an actual date?"],
+      ["Plot twists", "What was the best thing that happened because your original plan fell through?"],
+      ["The good stuff", "What small purchase or discovery made your year disproportionately better?"],
+      ["In the group chat", "If this year were a group chat, what would its name be?"],
+      ["People", "What’s something you want to thank someone in this room for?"],
+      ["Small wins", "What did you do this year that took more courage than people realized?"],
+      ["Next year", "What’s one thing you want to make more room for next year?"],
+      ["Plot twists", "What’s something you took way too seriously this year that you can laugh about now?"],
+      ["The good stuff", "What’s your toast to the version of you who made it to tonight?"]
+    ];
+
+    const palette = ["#fbd18c", "#c7a4fc", "#ffa9bf", "#9ce1d4", "#ffd7a8", "#ded1ff"];
+    const fullTurn = Math.PI * 2;
+    const slice = fullTurn / questions.length;
+    const wheel = document.getElementById("wheel");
+    const wheelContext = wheel.getContext("2d");
+    const spinButton = document.getElementById("spin");
+    const bankButton = document.getElementById("bank-button");
+    const bank = document.getElementById("bank");
+    const bankList = document.getElementById("bank-list");
+    const result = document.getElementById("result");
+    const status = document.getElementById("game-status");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const played = new Set();
+    let rotation = 0;
+    let spinning = false;
+    let lastQuestion = -1;
+
+    function drawWheel() {
+      const ctx = wheelContext;
+      const radius = wheel.width / 2;
+      ctx.translate(radius, radius);
+
+      const rim = ctx.createLinearGradient(0, -radius, 0, radius);
+      rim.addColorStop(0, "#ffe5b2");
+      rim.addColorStop(.5, "#b47b64");
+      rim.addColorStop(1, "#fbd194");
+      ctx.fillStyle = rim;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, fullTurn);
+      ctx.fill();
+      ctx.fillStyle = "#281839";
+      ctx.beginPath();
+      ctx.arc(0, 0, 488, 0, fullTurn);
+      ctx.fill();
+
+      for (let index = 0; index < questions.length; index++) {
+        const angle = index * slice - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 465, angle - slice / 2, angle + slice / 2);
+        ctx.closePath();
+        ctx.fillStyle = palette[index % palette.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#332043";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.rotate(index * slice);
+        ctx.fillStyle = "#352143";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "800 41px system-ui, sans-serif";
+        ctx.fillText(String(index + 1), 0, -377);
+        ctx.restore();
+      }
+
+      const sheen = ctx.createRadialGradient(0, -110, 90, 0, 5, 465);
+      sheen.addColorStop(0, "#ffffff20");
+      sheen.addColorStop(.75, "#ffffff00");
+      sheen.addColorStop(1, "#38194730");
+      ctx.fillStyle = sheen;
+      ctx.beginPath();
+      ctx.arc(0, 0, 465, 0, fullTurn);
+      ctx.fill();
+
+      for (let index = 0; index < 72; index++) {
+        const angle = index * fullTurn / 72;
+        ctx.beginPath();
+        ctx.arc(477 * Math.cos(angle), 477 * Math.sin(angle), index % 3 === 0 ? 4.5 : 2.5, 0, fullTurn);
+        ctx.fillStyle = index % 3 === 0 ? "#ffe2a6" : "#c79483";
+        ctx.fill();
+      }
+    }
+
+    function updateStatus() {
+      const remaining = questions.length - played.size;
+      status.replaceChildren();
+      if (!remaining) {
+        status.textContent = "You’ve played every question. Spin to start a fresh round.";
+        return;
+      }
+      const count = document.createElement("strong");
+      count.textContent = remaining + " of " + questions.length;
+      status.append(count, " questions left");
+    }
+
+    function openBank() {
+      bankList.replaceChildren();
+      questions.forEach(([, question], index) => {
+        const row = document.createElement("li");
+        const number = document.createElement("span");
+        number.className = "bank-number";
+        number.style.background = palette[index % palette.length];
+        number.textContent = String(index + 1).padStart(2, "0");
+        const prompt = document.createElement("span");
+        prompt.textContent = question;
+        if (played.has(index)) {
+          row.dataset.played = "";
+          const label = document.createElement("span");
+          label.className = "played-label";
+          label.textContent = "Played";
+          prompt.append(label);
+        }
+        row.append(number, prompt);
+        bankList.append(row);
+      });
+      document.getElementById("reset").hidden = played.size === 0;
+      bank.showModal();
+    }
+
+    async function spin() {
+      if (spinning || bank.open || result.open) return;
+      spinButton.focus({ preventScroll: true });
+      if (played.size === questions.length) played.clear();
+      const eligible = Array.from(questions.keys()).filter(index => !played.has(index) && index !== lastQuestion);
+      const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+      spinning = true;
+      spinButton.setAttribute("aria-disabled", "true");
+      bankButton.disabled = true;
+      status.textContent = "Spinning…";
+      const segment = 360 / questions.length;
+      const landing = ((-chosen * segment + (Math.random() - .5) * segment * .55) % 360 + 360) % 360;
+      const distance = (landing - rotation + 360) % 360;
+      const duration = reducedMotion.matches ? 0 : 3650;
+      if (duration) {
+        await wheel.animate([
+          { transform: "rotate(" + rotation + "deg)" },
+          { transform: "rotate(" + (rotation + 1800 + distance) + "deg)" }
+        ], { duration, easing: "cubic-bezier(.13,.67,.12,1)" }).finished;
+      }
+      rotation = landing;
+      wheel.style.transform = "rotate(" + rotation + "deg)";
+      played.add(chosen);
+      lastQuestion = chosen;
+      updateStatus();
+      const [category, question] = questions[chosen];
+      document.getElementById("question-label").textContent = "Question " + (chosen + 1) + " · " + category;
+      document.getElementById("question").textContent = question;
+      if (duration && !document.hidden) {
+        // Keep the board visible briefly so the fireworks can frame the winning slice.
+        celebrate();
+        await new Promise(resolve => setTimeout(resolve, 850));
+      }
+      spinning = false;
+      bankButton.disabled = false;
+      spinButton.removeAttribute("aria-disabled");
+      result.showModal();
+    }
+
+    const sky = document.getElementById("sky");
+    const fireworks = document.getElementById("fireworks");
+    const fireContext = fireworks.getContext("2d");
+
+    function resizeCanvas(canvas) {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      canvas.getContext("2d").setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { width, height };
+    }
+
+    function drawSky() {
+      const { width, height } = resizeCanvas(sky);
+      const ctx = sky.getContext("2d");
+      let seed = 105;
+      const random = () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      };
+      for (let i = 0; i < 125; i++) {
+        const x = random() * width;
+        const y = 76 + random() * Math.max(height - 76, 1);
+        const radius = .45 + random() * 1.1;
+        ctx.globalAlpha = .18 + random() * .48;
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, fullTurn);
+        ctx.fill();
+      }
+      const bursts = [
+        [.16, .38, 108, "#bb8af7"], [.84, .34, 86, "#dda774"],
+        [.19, .75, 55, "#e89f9c"], [.82, .71, 111, "#a478e6"]
+      ];
+      bursts.forEach(([x, y, size, color]) => {
+        ctx.save();
+        ctx.translate(x * width, y * height);
+        ctx.scale(Math.min(width / 1120, 1.4), Math.min(width / 1120, 1.4));
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        for (let i = 0; i < 35; i++) {
+          const angle = i * fullTurn / 35;
+          const length = size * (.54 + random() * .46);
+          const dx = Math.cos(angle);
+          const dy = Math.sin(angle);
+          ctx.globalAlpha = .12 + random() * .24;
+          ctx.beginPath();
+          ctx.moveTo(dx * length * .24, dy * length * .24);
+          ctx.lineTo(dx * length * .81, dy * length * .81);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(dx * length, dy * length, 1.4, 0, fullTurn);
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    let particles = [];
+    let animationFrame = 0;
+    let previousFrame = 0;
+
+    function animateFireworks(now) {
+      const step = Math.min((now - previousFrame) / 16.67, 2);
+      previousFrame = now;
+      fireContext.clearRect(0, 0, fireworks.clientWidth, fireworks.clientHeight);
+      particles = particles.filter(particle => particle.life > 0);
+      particles.forEach(particle => {
+        particle.life -= .023 * step;
+        const nextX = particle.x + particle.vx * step;
+        const nextY = particle.y + particle.vy * step;
+        fireContext.globalAlpha = Math.max(particle.life, 0);
+        fireContext.strokeStyle = particle.color;
+        fireContext.lineWidth = particle.width;
+        fireContext.beginPath();
+        fireContext.moveTo(particle.x - particle.vx * 1.75, particle.y - particle.vy * 1.75);
+        fireContext.lineTo(nextX, nextY);
+        fireContext.stroke();
+        particle.x = nextX;
+        particle.y = nextY;
+        particle.vx *= Math.pow(.981, step);
+        particle.vy = particle.vy * Math.pow(.981, step) + .11 * step;
+      });
+      fireContext.globalAlpha = 1;
+      animationFrame = particles.length ? requestAnimationFrame(animateFireworks) : 0;
+    }
+
+    function celebrate() {
+      const { width, height } = resizeCanvas(fireworks);
+      [[.22, .36], [.78, .32], [.50, .21], [.12, .66], [.89, .63]].forEach(([x, y], burst) => {
+        for (let i = 0; i < 52; i++) {
+          const angle = i * fullTurn / 52 + Math.random() * .13;
+          const speed = (2 + Math.random() * 5.5) * Math.min(width / 690, 1);
+          particles.push({
+            x: x * width, y: y * height, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            life: .68 + Math.random() * .37, width: 1 + Math.random() * 1.7,
+            color: i % 4 === 0 ? "#fff2ca" : palette[burst]
+          });
+        }
+      });
+      if (!animationFrame) {
+        previousFrame = performance.now();
+        animationFrame = requestAnimationFrame(animateFireworks);
+      }
+    }
+
+    spinButton.addEventListener("click", spin);
+    bankButton.addEventListener("click", openBank);
+    document.getElementById("spin-again").addEventListener("click", () => {
+      result.close();
+      spin();
+    });
+    document.getElementById("reset").addEventListener("click", () => {
+      played.clear();
+      lastQuestion = -1;
+      updateStatus();
+      bank.close();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.code !== "Space" || event.repeat || bank.open || result.open || event.target !== document.body) return;
+      event.preventDefault();
+      spin();
+    });
+    window.addEventListener("resize", drawSky);
+    drawWheel();
+    drawSky();
+    updateStatus();
+  </script>
+</body>
+</html>
