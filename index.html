@@ -258,30 +258,42 @@
 
   <script>
     const questions = [
-      ["In the group chat", "What moment from this year still makes you laugh without any context?"],
-      ["Small wins", "What tiny win deserves a much bigger celebration?"],
-      ["Next year", "What would you try next year if you were allowed to be terrible at it?"],
-      ["Plot twists", "What changed this year that January-you never would have predicted?"],
-      ["The good stuff", "Which ordinary day from this year would you gladly live again?"],
-      ["In the group chat", "What photo on your phone tells the funniest story from this year?"],
-      ["People", "Who made your year better in a way they might not realize?"],
-      ["Small wins", "What did you finally stop putting off this year?"],
-      ["Next year", "What slightly ridiculous tradition should we start tonight?"],
-      ["Plot twists", "What did you have a strong opinion about in January that you’ve completely walked back?"],
-      ["The good stuff", "Which meal this year deserves its own award, and what would the award be called?"],
-      ["Next year", "What would your ideal completely unproductive Saturday look like?"],
-      ["In the group chat", "What phrase did you say so often this year that your friends could do an impression of you?"],
-      ["People", "What compliment or kind thing someone said to you stuck with you this year?"],
-      ["Small wins", "What did you get better at without really noticing?"],
-      ["Next year", "What’s one plan you’d love to turn from ‘we should’ into an actual date?"],
-      ["Plot twists", "What was the best thing that happened because your original plan fell through?"],
-      ["The good stuff", "What small purchase or discovery made your year disproportionately better?"],
-      ["In the group chat", "If this year were a group chat, what would its name be?"],
-      ["People", "What’s something you want to thank someone in this room for?"],
-      ["Small wins", "What did you do this year that took more courage than people realized?"],
-      ["Next year", "What’s one thing you want to make more room for next year?"],
-      ["Plot twists", "What’s something you took way too seriously this year that you can laugh about now?"],
-      ["The good stuff", "What’s your toast to the version of you who made it to tonight?"]
+      ["Looking back", "What were you doing this year when you felt most like yourself?"],
+      ["The good stuff", "What was the best thing you ate this year?"],
+      ["Small wins", "What’s one thing you did this year that you’re glad you gave a shot?"],
+      ["Next year", "If you could spend one afternoon learning anything next year, what would you pick?"],
+      ["Discoveries", "What’s something you enjoyed more than you expected to this year?"],
+      ["Looking back", "What time of day did you look forward to most this year? What made it good?"],
+      ["The good stuff", "Which song, show, book, or podcast would you recommend from your year?"],
+      ["Small wins", "What everyday task got easier for you this year?"],
+      ["Next year", "What’s one place nearby you’d like to explore next year?"],
+      ["Discoveries", "What’s a useful trick or shortcut you picked up this year?"],
+      ["Looking back", "When did you get so absorbed in something this year that you lost track of time?"],
+      ["The good stuff", "What was your go-to snack or drink this year?"],
+      ["Small wins", "What’s one thing you finished this year that felt satisfying to cross off your list?"],
+      ["Next year", "What would make an ordinary week a little more enjoyable next year?"],
+      ["Discoveries", "What’s the most interesting fact you learned this year?"],
+      ["Looking back", "What part of your usual routine would have surprised you a year ago?"],
+      ["The good stuff", "What’s a view, sound, or smell that instantly takes you back to a good moment this year?"],
+      ["Small wins", "When did something you’d been practicing finally click this year?"],
+      ["Next year", "What’s one thing you’d like to do for the first time next year?"],
+      ["Discoveries", "What object did you use more than you expected to this year?"],
+      ["Looking back", "Which month would you visit again for one day? What would you do while you were there?"],
+      ["The good stuff", "What small act of kindness did you notice this year?"],
+      ["Small wins", "What did you make, fix, or figure out this year that made you feel capable?"],
+      ["Next year", "What’s something you enjoyed as a kid that you’d like to do again next year?"],
+      ["Discoveries", "What’s a topic you got curious about this year, even just for a few days?"],
+      ["Looking back", "What turned out to matter less than you thought it would at the start of the year?"],
+      ["The good stuff", "What were you doing the last time you thought, ‘I should do this more often’?"],
+      ["Small wins", "What’s one choice you made this year that made life a little easier later on?"],
+      ["Next year", "What small thing would you like to start noticing more often?"],
+      ["Discoveries", "What’s something you changed your mind about this year, even if it was a tiny thing?"],
+      ["Looking back", "What’s one detail from an ordinary day this year that you’d like to remember?"],
+      ["The good stuff", "What’s one thing you looked forward to that ended up being worth the wait?"],
+      ["Small wins", "When were you pleasantly surprised by what you could do this year?"],
+      ["Next year", "What’s something from this year you’d like to keep doing exactly the same way?"],
+      ["Discoveries", "If your year had a flavor, what would it be and why?"],
+      ["Looking back", "What would you tell yourself on the first day of this past year, knowing what you know now?"]
     ];
 
     const palette = ["#fbd18c", "#c7a4fc", "#ffa9bf", "#9ce1d4", "#ffd7a8", "#ded1ff"];
@@ -336,7 +348,7 @@
         ctx.fillStyle = "#352143";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.font = "800 41px system-ui, sans-serif";
+        ctx.font = "800 38px system-ui, sans-serif";
         ctx.fillText(String(index + 1), 0, -377);
         ctx.restore();
       }
