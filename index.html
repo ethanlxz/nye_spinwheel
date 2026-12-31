@@ -149,6 +149,7 @@
       color: #21142b; box-shadow: 0 0 0 5px #241536, 0 7px 20px #140b27ba, inset 0 0 0 3px #a86d3d46;
       font-size: clamp(10px, 2.75vmin, 17px); font-weight: 800; letter-spacing: .13em;
       transition: filter .18s ease;
+      touch-action: manipulation;
     }
     .spin:hover { filter: brightness(1.12); }
     .spin:active { filter: brightness(.95); }
@@ -385,26 +386,30 @@
       };
     }
 
-    function followWheelWithTicks(animation, start, travel, segment) {
-      let lastPeg = Math.floor(start / segment + .5);
-      let lastTick = -Infinity;
+    function animateSpin(start, travel, segment) {
+      return new Promise(resolve => {
+        let startedAt;
+        let lastPeg = Math.floor(start / segment + .5);
+        let lastTick = -Infinity;
 
-      function tickFrame(now) {
-        if (animation.playState !== "running" && !animation.pending) return;
-        const { progress } = animation.effect.getComputedTiming();
-        if (progress !== null) {
-          const peg = Math.floor((start + travel * progress) / segment + .5);
+        function frame(now) {
+          if (startedAt === undefined) startedAt = now;
+          const progress = Math.min((now - startedAt) / 3650, 1);
+          const angle = start + travel * (1 - Math.pow(1 - progress, 3));
+          wheel.style.transform = "rotate(" + angle + "deg)";
+          const peg = Math.floor(angle / segment + .5);
           // At full speed the wheel can cross several pegs in a single frame.
           if (peg !== lastPeg && now - lastTick >= 43) {
             playSound("tick", .35);
             lastTick = now;
           }
           lastPeg = peg;
+          if (progress < 1) requestAnimationFrame(frame);
+          else resolve();
         }
-        requestAnimationFrame(tickFrame);
-      }
 
-      requestAnimationFrame(tickFrame);
+        requestAnimationFrame(frame);
+      });
     }
 
     function drawWheel() {
@@ -515,15 +520,9 @@
       const segment = 360 / questions.length;
       const landing = ((-chosen * segment + (Math.random() - .5) * segment * .55) % 360 + 360) % 360;
       const distance = (landing - rotation + 360) % 360;
-      const duration = reducedMotion.matches ? 0 : 3650;
-      if (duration) {
-        const travel = 1800 + distance;
-        const animation = wheel.animate([
-          { transform: "rotate(" + rotation + "deg)" },
-          { transform: "rotate(" + (rotation + travel) + "deg)" }
-        ], { duration, easing: "cubic-bezier(.13,.67,.12,1)" });
-        followWheelWithTicks(animation, rotation, travel, segment);
-        await animation.finished;
+      const gentleReveal = reducedMotion.matches;
+      if (!gentleReveal) {
+        await animateSpin(rotation, 1800 + distance, segment);
       } else if (soundEnabled && soundReady) {
         await soundReady;
       }
@@ -536,10 +535,10 @@
       document.getElementById("question-label").textContent = "Question " + (chosen + 1) + " · " + category;
       document.getElementById("question").textContent = question;
       playSound("burst", .46);
-      if (duration && !document.hidden) {
-        // Keep the board visible briefly so the fireworks can frame the winning slice.
-        celebrate();
-        await new Promise(resolve => setTimeout(resolve, 850));
+      if (!document.hidden) {
+        celebrate(gentleReveal);
+        await new Promise(resolve => setTimeout(resolve, gentleReveal ? 600 : 950));
+        if (gentleReveal) fireContext.clearRect(0, 0, fireworks.clientWidth, fireworks.clientHeight);
       }
       spinning = false;
       bankButton.disabled = false;
@@ -637,9 +636,26 @@
       animationFrame = particles.length ? requestAnimationFrame(animateFireworks) : 0;
     }
 
-    function celebrate() {
+    function celebrate(gentleReveal) {
       const { width, height } = resizeCanvas(fireworks);
       [[.22, .36], [.78, .32], [.50, .21], [.12, .66], [.89, .63]].forEach(([x, y], burst) => {
+        if (gentleReveal) {
+          const reach = Math.min(width * .11, 96);
+          fireContext.lineCap = "round";
+          fireContext.lineWidth = 2;
+          for (let i = 0; i < 18; i++) {
+            const angle = i * fullTurn / 18;
+            const dx = Math.cos(angle) * reach;
+            const dy = Math.sin(angle) * reach;
+            const length = i % 3 === 0 ? 1 : .76;
+            fireContext.strokeStyle = i % 3 === 0 ? "#fff2ca" : palette[burst];
+            fireContext.beginPath();
+            fireContext.moveTo(x * width + dx * .33, y * height + dy * .33);
+            fireContext.lineTo(x * width + dx * length, y * height + dy * length);
+            fireContext.stroke();
+          }
+          return;
+        }
         for (let i = 0; i < 52; i++) {
           const angle = i * fullTurn / 52 + Math.random() * .13;
           const speed = (2 + Math.random() * 5.5) * Math.min(width / 690, 1);
@@ -650,7 +666,7 @@
           });
         }
       });
-      if (!animationFrame) {
+      if (!gentleReveal && !animationFrame) {
         previousFrame = performance.now();
         animationFrame = requestAnimationFrame(animateFireworks);
       }
